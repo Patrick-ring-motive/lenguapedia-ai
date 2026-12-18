@@ -98,12 +98,13 @@ try{
   const ie = [...document.querySelectorAll('img')];
   for (const i of ie) {
     i.dataset.count ||= 0;
+    const search = i.getAttribute('alt') || i.src;
     i.onerror = (async(e) => {
       i.dataset.count++;
       if(i.dataset.count<=5){
         i.src = 'https://image-gen.lenguapedia-services.workers.dev?prompt=' + String(i.outerHTML).replaceAll(/src.+workers.dev/gi, '');
       }else{
-        i.src = (await commonsImageURL(String(i.outerHTML).replaceAll(/src.+workers.dev/gi, ''))) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
+        i.src = (await commonsImageURL(String(search||i.outerHTML).replaceAll(/src.+workers.dev/gi, ''))) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
       }
     });
   }
