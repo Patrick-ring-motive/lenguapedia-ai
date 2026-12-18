@@ -50,8 +50,14 @@
   }
   const ie = [...document.querySelectorAll('img')];
   for (const i of ie) {
-    i.onerror = (() => {
-      i.src = 'https://image-gen.lenguapedia-services.workers.dev?prompt=' + String(i.outerHTML).replaceAll(/src.+workers.dev/gi, '');
+    i.dataset.count ||= 0;
+    i.onerror = ((e) => {
+      i.dataset.count++;
+      if(i.dataset.count<=5){
+        i.src = 'https://image-gen.lenguapedia-services.workers.dev?prompt=' + String(i.outerHTML).replaceAll(/src.+workers.dev/gi, '');
+      }else{
+        i.src = document.querySelector('img[data-count="0"]')?.src;
+      }
     });
   }
   const ax = [...document.querySelectorAll('main a[href]')];
