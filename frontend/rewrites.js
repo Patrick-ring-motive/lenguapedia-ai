@@ -4,7 +4,7 @@
 
   async function commonsImageURL(query) {
 try{
-  query = String(query ?? "").trim();
+  query = String(query ?? "").trim() .split(/\W+/).join(" OR ");
 
   if (!query) {
     return null;
