@@ -2,6 +2,53 @@
   globalThis.env ??= {};
   env.hostTargets ??= [];
 
+  async function commonsImageURL(query) {
+try{
+  query = String(query ?? "").trim();
+
+  if (!query) {
+    return null;
+  }
+
+  const params = new URLSearchParams({
+    action: "query",
+    generator: "search",
+    gsrsearch: query,
+    gsrnamespace: "6",
+    gsrlimit: "10",
+    prop: "imageinfo",
+    iiprop: "url",
+    iiurlwidth: "800",
+    format: "json",
+    formatversion: "2",
+    origin: "*",
+  });
+
+  const response = await fetch(
+    `https://commons.wikimedia.org/w/api.php?${params}`,
+  );
+
+  const data = await response.json();
+
+  if (data.error) {
+    throw new Error(data.error.info);
+  }
+
+  const pages = data.query?.pages ?? [];
+
+  for (const page of pages) {
+    const info = page.imageinfo?.[0];
+
+    if (info) {
+      return info.thumburl ?? info.url ?? null;
+    }
+  }
+}catch(e){console.warn(e)}
+  return null;
+}
+
+
+  
   const updateAttribute = (el, k, v) => {
     try {
       const val = el.getAttribute(k);
@@ -51,12 +98,12 @@
   const ie = [...document.querySelectorAll('img')];
   for (const i of ie) {
     i.dataset.count ||= 0;
-    i.onerror = ((e) => {
+    i.onerror = (async(e) => {
       i.dataset.count++;
       if(i.dataset.count<=5){
         i.src = 'https://image-gen.lenguapedia-services.workers.dev?prompt=' + String(i.outerHTML).replaceAll(/src.+workers.dev/gi, '');
       }else{
-        i.src = document.querySelector('img[data-count="0"]')?.src;
+        i.src = (await commonsImageURL(String(i.outerHTML).replaceAll(/src.+workers.dev/gi, ''))) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
       }
     });
   }
