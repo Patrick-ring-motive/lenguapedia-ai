@@ -109,7 +109,7 @@ try{
         i.src = (await im1) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
         //i.style.opacity = 0.5;
         i.style.mixBlendMode = "difference";
-        i.style.filter= 'invert(1)';
+        i.parentElement.style.filter= 'invert(1)';
         const bk = (await im2) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
         i.parentElement.style.backgroundImage =`url("${bk}")`;
         i.parentElement.style.backgroundSize='cover';
