@@ -107,7 +107,7 @@ try{
         i.src = (await commonsImageURL(String(search||i.outerHTML).replaceAll(/src.+workers.dev/gi, ''))) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
         i.style.opacity = 0.5;
         const bk = (await commonsImageURL(String(search||i.outerHTML).slice(search.length/2))) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
-        i.parentElement.style.backgroundImage =`url('${bk}')`;
+        i.parentElement.style.backgroundImage =`url("${bk}")`;
       }
     });
   }
