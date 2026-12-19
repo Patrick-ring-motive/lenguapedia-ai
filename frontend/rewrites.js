@@ -110,6 +110,9 @@ try{
         i.style.opacity = 0.5;
         const bk = (await im2) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
         i.parentElement.style.backgroundImage =`url("${bk}")`;
+        i.parentElement.style.backgroundSize='cover';
+        i.parentElement.style.backgroundPosition='center';
+        i.parentElement.style.backgroundRepeat='no-repeat';
       }
     });
   }
