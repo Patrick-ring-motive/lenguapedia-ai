@@ -107,7 +107,7 @@ try{
         const im1 = commonsImageURL(String(search||i.outerHTML).replaceAll(/src.+workers.dev/gi, ''));
         const im2 = commonsImageURL(String(search||i.outerHTML).slice(search.length/2));
         i.src = (await im1) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
-        //i.style.opacity = 0.5;
+        i.style.opacity = 0.5;
         i.style.mixBlendMode = "color-burn";
         //i.parentElement.style.filter= 'invert(1)';
         // i.style.filter= 'invert(1)';
