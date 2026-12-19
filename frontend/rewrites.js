@@ -108,7 +108,7 @@ try{
         const im2 = commonsImageURL(String(search||i.outerHTML).slice(search.length/2));
         i.src = (await im1) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
        // i.style.filter = 'brightness(2) saturate(1.2)';
-        i.style.mixBlendMode = "hard-light";
+        i.style.mixBlendMode = "darken";
         //i.parentElement.style.filter= 'invert(1)';
         // i.style.filter= 'invert(1)';
         const bk = (await im2) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
