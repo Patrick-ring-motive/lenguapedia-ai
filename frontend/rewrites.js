@@ -104,9 +104,11 @@ try{
       if(i.dataset.count<=5){
         i.src = 'https://image-gen.lenguapedia-services.workers.dev?prompt=' + String(i.outerHTML).replaceAll(/src.+workers.dev/gi, '');
       }else{
-        i.src = (await commonsImageURL(String(search||i.outerHTML).replaceAll(/src.+workers.dev/gi, ''))) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
+        const im1 = commonsImageURL(String(search||i.outerHTML).replaceAll(/src.+workers.dev/gi, ''));
+        const im2 = commonsImageURL(String(search||i.outerHTML).slice(search.length/2));
+        i.src = (await im1) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
         i.style.opacity = 0.5;
-        const bk = (await commonsImageURL(String(search||i.outerHTML).slice(search.length/2))) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
+        const bk = (await im2) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
         i.parentElement.style.backgroundImage =`url("${bk}")`;
       }
     });
