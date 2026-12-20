@@ -3,52 +3,52 @@
   env.hostTargets ??= [];
 
   async function commonsImageURL(query) {
-try{
-   query = [...new Set(String(query ?? "").trim().toLowerCase().split(/\W+/))].join(" OR ").slice(0, 200);
+    try {
+      query = [...new Set(String(query ?? "").trim().toLowerCase().split(/\W+/))].join(" OR ").slice(0, 200);
 
-  if (!query) {
+      if (!query) {
+        return null;
+      }
+
+      const params = new URLSearchParams({
+        action: "query",
+        generator: "search",
+        gsrsearch: query,
+        gsrnamespace: "6",
+        gsrlimit: "10",
+        prop: "imageinfo",
+        iiprop: "url",
+        iiurlwidth: "800",
+        format: "json",
+        formatversion: "2",
+        origin: "*",
+      });
+
+      const response = await fetch(
+        `https://commons.wikimedia.org/w/api.php?${params}`,
+      );
+
+      const data = await response.json();
+
+      if (data.error) {
+        throw new Error(data.error.info);
+      }
+
+      const pages = data.query?.pages ?? [];
+
+      for (const page of pages) {
+        const info = page.imageinfo?.[0];
+
+        if (info) {
+          return info.thumburl ?? info.url ?? null;
+        }
+      }
+    } catch (e) {
+      console.warn(e)
+    }
     return null;
   }
 
-  const params = new URLSearchParams({
-    action: "query",
-    generator: "search",
-    gsrsearch: query,
-    gsrnamespace: "6",
-    gsrlimit: "10",
-    prop: "imageinfo",
-    iiprop: "url",
-    iiurlwidth: "800",
-    format: "json",
-    formatversion: "2",
-    origin: "*",
-  });
-
-  const response = await fetch(
-    `https://commons.wikimedia.org/w/api.php?${params}`,
-  );
-
-  const data = await response.json();
-
-  if (data.error) {
-    throw new Error(data.error.info);
-  }
-
-  const pages = data.query?.pages ?? [];
-
-  for (const page of pages) {
-    const info = page.imageinfo?.[0];
-
-    if (info) {
-      return info.thumburl ?? info.url ?? null;
-    }
-  }
-}catch(e){console.warn(e)}
-  return null;
-}
-
-
-  
   const updateAttribute = (el, k, v) => {
     try {
       const val = el.getAttribute(k);
@@ -99,23 +99,23 @@ try{
   for (const i of ie) {
     i.dataset.count ||= 0;
     const search = String(i.getAttribute('alt') || i.src);
-    i.onerror = (async() => {
+    i.onerror = (async () => {
       i.dataset.count++;
-      if(i.dataset.count<=5){
+      if (i.dataset.count <= 5) {
         i.src = 'https://image-gen.lenguapedia-services.workers.dev?prompt=' + String(i.outerHTML).replaceAll(/src.+workers.dev/gi, '');
-      }else{
-        const im1 = commonsImageURL(String(search||i.outerHTML).replaceAll(/src.+workers.dev/gi, ''));
-        const im2 = commonsImageURL(String(search||i.outerHTML).slice(search.length/2));
+      } else {
+        const im1 = commonsImageURL(String(search || i.outerHTML).replaceAll(/src.+workers.dev/gi, ''));
+        const im2 = commonsImageURL(String(search || i.outerHTML).slice(search.length / 2));
         i.src = (await im1) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
-       // i.style.filter = 'brightness(2) saturate(1.2)';
+        // i.style.filter = 'brightness(2) saturate(1.2)';
         i.style.mixBlendMode = "darken";
         //i.parentElement.style.filter= 'invert(1)';
         // i.style.filter= 'invert(1)';
         const bk = (await im2) || [...document.querySelectorAll('img[data-count="0"]')]?.pop?.()?.src;
-        i.parentElement.style.backgroundImage =`url("${bk}")`;
-        i.parentElement.style.backgroundSize='cover';
-        i.parentElement.style.backgroundPosition='center';
-        i.parentElement.style.backgroundRepeat='no-repeat';
+        i.parentElement.style.backgroundImage = `url("${bk}")`;
+        i.parentElement.style.backgroundSize = 'cover';
+        i.parentElement.style.backgroundPosition = 'center';
+        i.parentElement.style.backgroundRepeat = 'no-repeat';
       }
     });
   }
